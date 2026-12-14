@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    background-color: #050505;
+    color: #f4f4f5;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+}
+
+/* Solar Flare ambient background glow */
+.solar-flare-bg {
+  background-color: #050505;
+  background-image:
+    radial-gradient(circle at 18% 82%, rgba(234, 88, 12, 0.14) 0%, transparent 42%),
+    radial-gradient(circle at 82% 15%, rgba(249, 115, 22, 0.08) 0%, transparent 38%);
+}
+
+/* Frosted dark glass surface */
+.glass-panel {
+  background: rgba(18, 18, 21, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Glowing orange focus border for prompt dock & active cards */
+.solar-border-glow {
+  border: 1px solid rgba(249, 115, 22, 0.45);
+  box-shadow: 0 0 28px -6px rgba(234, 88, 12, 0.28);
+}
+
+/* Smooth entrance transition for generation loader & generated post cards */
+@keyframes solarFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.solar-fade-in {
+  animation: solarFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Indeterminate sweeping Solar Flare progress bar */
+@keyframes solarIndeterminate {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.solar-indeterminate-bar {
+  width: 42%;
+  animation: solarIndeterminate 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Subtle diagonal canvas shimmer during AI generation */
+@keyframes solarCanvasSweep {
+  0% {
+    transform: translateX(-100%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.solar-canvas-sweep {
+  animation: solarCanvasSweep 3.2s ease-in-out infinite;
+}
+
+/* Slow orbital glow ring rotation */
+@keyframes solarOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.solar-orbit-spin {
+  animation: solarOrbitSpin 7s linear infinite;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(249, 115, 22, 0.5);
+}
