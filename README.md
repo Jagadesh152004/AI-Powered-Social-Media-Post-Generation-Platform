@@ -426,19 +426,19 @@ Open `http://localhost:5173` in your browser. To create a production bundle, run
 ![FlareAI Landing Page](frontend/src/assets/Screenshot%202026-12-15%20212451.png)
 
 ### 2. Chat Workspace
-![FlareAI Chat Workspace](frontend/src/assets/Screenshot%2026-12-15%212503.png)
+![FlareAI Chat Workspace](frontend/src/assets/Screenshot%202026-12-15%20212503.png)
 
 ### 3. Reference Template Image Upload
-![Reference Template Image Upload](frontend/src/assets/Screenshot%2026-12-15%212522.png)
+![Reference Template Image Upload](frontend/src/assets/Screenshot%202026-12-15%20212522.png)
 
 ### 4. Custom Design Prompt
-![Custom Design Prompt](frontend/src/assets/Screenshot%2026-12-15%212529.png)
+![Custom Design Prompt](frontend/src/assets/Screenshot%202026-12-15%20212529.png)
 
 ### 5. Response Generated Image
-![Response Generated Image](frontend/src/assets/Screenshot%202026-12-15%202128XX.png)
+![Response Generated Image](frontend/src/assets/Screenshot%202026-12-15%20212815.png)
 
 ### 6. Text Generated from Generated Image (Caption & Hashtags)
-![Text Generated from Generated Image](frontend/src/assets/Screenshot%202026-12-15%202128XX.png)
+![Text Generated from Generated Image](frontend/src/assets/Screenshot%202026-12-15%20212825.png)
 
 ---
 
