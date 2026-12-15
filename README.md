@@ -118,13 +118,24 @@ flowchart TD
     J --> K[Supabase PostgreSQL]
     H --> K
     K --> C
-    C --> B```
+    C --> B
+```
 
-    ---
+### Layer Responsibilities
+- **React.js Frontend (`frontend/`):** Renders the multi-page product website (`/`, `/about`, `/technologies`, `/workflow`, `/contact`) and the conversational creative workspace (`/studio`), managing prompt inputs, platform selection, template previews, and PNG downloads.
+- **Spring Boot REST API (`backend/`):** Exposes REST endpoints, validates incoming requests, orchestrates AI inference and Cloudinary uploads, and enforces transactional consistency during asset creation and deletion.
+- **Cloudflare Workers AI:** Executes **FLUX.2 Klein 4B** for image synthesis and **Llama 3.2 11B Vision Instruct** for generating captions and hashtags from the generated visual.
+- **Cloudinary:** Stores actual binary image files for both generated posts and uploaded reference templates, returning secure URLs and `public_id` keys for delivery and deletion.
+- **Supabase PostgreSQL:** Stores all structured application records (`conversations`, `generated_images`, `reference_images`, `custom_design_prompts`), linking each record to its Cloudinary URL and `public_id` without storing raw image binaries in the database.
 
-    ##5. Complete Project Folder Structure
+---
 
-    AI-Powered-Social-Media-Post-Generation-Platform/
+## 5. Complete Project Folder Structure
+
+<!-- VERIFY AGAINST REPO: Ensure exact class and file names match your latest GitHub tree -->
+
+```text
+AI-Powered-Social-Media-Post-Generation-Platform/
 │
 ├── frontend/
 │   ├── public/
@@ -201,3 +212,249 @@ flowchart TD
 │   └── pom.xml
 │
 └── README.md
+```
+
+### Package & Module Responsibilities
+- **`frontend/src/components/landing/` & `pages/landing/`:** Implements the public product website (**Home**, **About**, **Technologies**, **Workflow**, **Contact**) with responsive navigation to `/studio`.
+- **`frontend/src/components/` & `pages/`:** Implements the AI Studio workspace, conversation sidebar, platform selector, custom design prompt controls, and reference template gallery.
+- **`frontend/src/services/api.js`:** Centralizes all HTTP calls to the Spring Boot REST API.
+- **`backend/.../config/`:** Configures `WebClient` beans for Cloudflare Workers AI, the `Cloudinary` SDK client, and cross-origin resource sharing (CORS).
+- **`backend/.../controller/`:** Exposes REST endpoints for AI generation, conversations, generated images, reference templates, and custom design prompts.
+- **`backend/.../service/`:** Implements AI orchestration, Cloudinary upload/deletion, image download streaming, and transactional JPA operations.
+- **`backend/.../entity/` & `repository/`:** Defines PostgreSQL table mappings and Spring Data JPA repositories.
+
+---
+
+## 6. Backend API Documentation
+
+<!-- VERIFY AGAINST REPO: Confirm exact endpoint paths and request parameter names in your controller classes -->
+
+### AI Post Generation (`/api/cloudflare`)
+
+| HTTP Method | Endpoint | Description | Request Parameters / Body | Response Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/cloudflare/generate-post` | Generates a social media image using a custom design prompt, generates caption/hashtags, uploads to Cloudinary, and saves metadata. | Form params: `contentPrompt`, `designPrompt`, `platform`, `conversationId` (optional) | `200 OK` — Generated post metadata (`GeneratedImageResponse` with Cloudinary URL, caption, hashtags) or PNG stream. |
+| `POST` | `/api/cloudflare/generate-post-with-reference` | Generates a social media image guided by a stored reference image template along with caption and hashtags. | Form params: `contentPrompt`, `platform`, `referenceImageId`, `conversationId` (optional) | `200 OK` — Generated post metadata (`GeneratedImageResponse`) or PNG stream. |
+
+### Generated Images (`/api/generated-images`)
+
+| HTTP Method | Endpoint | Description | Request Parameters / Body | Response Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/api/generated-images` | Lists all generated post records with Cloudinary URLs, captions, and hashtags. | None | `200 OK` — JSON array of `GeneratedImageResponse`. |
+| `GET` | `/api/generated-images/{id}` | Retrieves metadata for a single generated image by ID. | Path variable: `id` (`Long`) | `200 OK` — `GeneratedImageResponse` JSON object. |
+| `GET` | `/api/generated-images/{id}/download` | Fetches the image via `WebClient` and returns it as a downloadable PNG attachment. | Path variable: `id` (`Long`) | `200 OK` — `image/png` binary stream with `Content-Disposition: attachment`. |
+| `DELETE` | `/api/generated-images/{id}` | Deletes an individual generated image record from Supabase PostgreSQL and removes the asset from Cloudinary. | Path variable: `id` (`Long`) | `200 OK` / `204 No Content` — Deletion confirmation. |
+
+### Reference Images (`/api/reference-images`)
+
+| HTTP Method | Endpoint | Description | Request Parameters / Body | Response Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/reference-images` | Uploads a named reference template image to Cloudinary and saves its URL and `public_id` in PostgreSQL. | `multipart/form-data`: `name` (`String`), `image` (`MultipartFile`) | `201 Created` — Saved `ReferenceImageResponse` or confirmation message. |
+| `GET` | `/api/reference-images` | Lists all saved reference image templates (`id`, `name`, `imageUrl`, `publicId`). | None | `200 OK` — JSON array of `ReferenceImageResponse`. |
+| `GET` | `/api/reference-images/{id}` | Retrieves a single reference template record by ID. | Path variable: `id` (`Long`) | `200 OK` — `ReferenceImageResponse` JSON object. |
+| `DELETE` | `/api/reference-images/{id}` | Deletes a reference image template from both Cloudinary and Supabase PostgreSQL. | Path variable: `id` (`Long`) | `200 OK` — Deletion confirmation. |
+
+### Conversations (`/api/conversations`)
+
+| HTTP Method | Endpoint | Description | Request Parameters / Body | Response Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/conversations` | Creates a new conversation thread. | JSON body: `{ "title": "..." }` | `201 Created` — Created `ConversationResponse`. |
+| `GET` | `/api/conversations` | Retrieves all conversation threads ordered by recent activity. | None | `200 OK` — JSON array of `ConversationResponse`. |
+| `GET` | `/api/conversations/{id}` | Retrieves a conversation along with its associated generated images. | Path variable: `id` (`Long`) | `200 OK` — Conversation details and generated image list. |
+| `DELETE` | `/api/conversations/{id}` | Deletes a conversation and removes all associated generated images from Cloudinary and Supabase PostgreSQL. | Path variable: `id` (`Long`) | `200 OK` / `204 No Content` — Deletion confirmation. |
+
+### Custom Design Prompts (`/api/custom-design-prompts`)
+
+| HTTP Method | Endpoint | Description | Request Parameters / Body | Response Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/api/custom-design-prompts` | Saves a new reusable custom visual design prompt. | JSON body: `{ "name": "...", "promptText": "..." }` | `201 Created` — Saved prompt record. |
+| `GET` | `/api/custom-design-prompts` | Lists all saved custom design prompts. | None | `200 OK` — JSON array of saved design prompts. |
+| `DELETE` | `/api/custom-design-prompts/{id}` | Deletes a saved custom design prompt by ID. | Path variable: `id` (`Long`) | `200 OK` — Deletion confirmation. |
+
+---
+
+## 7. Database Structure
+
+FlareAI uses **Supabase PostgreSQL** to persist structured metadata, prompts, and Cloudinary asset references. Binary image files are stored exclusively in **Cloudinary**, while PostgreSQL stores the `image_url` and `public_id` for delivery and lifecycle management.
+
+```mermaid
+erDiagram
+    CONVERSATIONS ||--o{ GENERATED_IMAGES : "contains"
+    REFERENCE_IMAGES ||--o{ GENERATED_IMAGES : "optionally guides"
+
+    CONVERSATIONS {
+        bigint id PK
+        varchar title
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    GENERATED_IMAGES {
+        bigint id PK
+        bigint conversation_id FK
+        bigint reference_image_id FK
+        text content_prompt
+        text design_prompt
+        varchar platform
+        varchar model
+        text image_url
+        varchar public_id
+        text post_description
+        text hashtags
+        timestamp created_at
+    }
+
+    REFERENCE_IMAGES {
+        bigint id PK
+        varchar name
+        text image_url
+        varchar public_id
+        varchar content_type
+        timestamp created_at
+    }
+
+    CUSTOM_DESIGN_PROMPTS {
+        bigint id PK
+        varchar name
+        text prompt_text
+        timestamp created_at
+    }
+```
+
+### Key Relational & Lifecycle Rules
+- **Conversation Ownership (`conversations` → `generated_images`):** Each generated post belongs to a conversation thread. Deleting a conversation deletes all linked `generated_images` records from PostgreSQL and removes their corresponding image files from Cloudinary.
+- **Reusable Reference Templates (`reference_images` → `generated_images`):** Generated images may optionally reference a `reference_images` record (`reference_image_id`). Reference templates remain reusable across multiple conversations and are **not** deleted when a conversation is deleted.
+- **Standalone Design Presets (`custom_design_prompts`):** Stores reusable visual style prompts independently of individual conversations.
+
+---
+
+## 8. Application Working Flow
+
+1. **Enter Topic:** The user enters the post subject or educational content in the AI Studio prompt input.
+2. **Select Platform:** The user selects a target social network (**LinkedIn**, **Instagram**, **Facebook**, **YouTube Community**, or **X (Twitter)**).
+3. **Select Reference Image (Optional):** The user uploads a new named reference image or selects an existing template stored in Cloudinary and PostgreSQL.
+4. **Select Custom Design Prompt:** The user selects a saved custom design prompt or enters visual styling instructions.
+5. **REST Request to Spring Boot:** The React frontend sends the request parameters to the Spring Boot REST API.
+6. **Cloudflare Workers AI Invocation:** Spring Boot communicates with Cloudflare Workers AI via `WebClient`.
+7. **Image Generation:** **FLUX.2 Klein 4B** generates the social media visual using the user's content and selected design guidance.
+8. **Caption & Hashtag Generation:** **Llama 3.2 11B Vision Instruct** analyzes the generated visual and topic to produce the post description and hashtags.
+9. **Cloudinary Upload:** Spring Boot uploads the generated image to **Cloudinary**, receiving a secure `image_url` and `public_id`.
+10. **Supabase PostgreSQL Persistence:** Spring Boot saves the Cloudinary URL, `public_id`, prompts, platform, caption, hashtags, and conversation link in **Supabase PostgreSQL**.
+11. **Response Delivery:** The backend returns the persisted record to the React client.
+12. **Retrieve, Download & Individual Delete:** Users view the image in the chat feed, copy captions/hashtags, download the PNG file, or delete individual generated posts.
+13. **Conversation Deletion:** Users can delete an entire conversation thread, removing its associated generated images from both Cloudinary and Supabase PostgreSQL.
+
+---
+
+## 9. Installation and Setup
+
+### Prerequisites
+- **Java 21 (JDK 21)**
+- **Apache Maven 3.9+**
+- **Node.js 18+** and **npm**
+- **Git**
+- **Cloudflare Account** with Workers AI API Token and Account ID
+- **Cloudinary Account** (Cloud Name, API Key, API Secret)
+- **Supabase Project** with PostgreSQL connection credentials
+
+### 1. Clone the Repository
+```bash
+git clone [https://github.com/Jagadesh152004/AI-Powered-Social-Media-Post-Generation-Platform.git](https://github.com/Jagadesh152004/AI-Powered-Social-Media-Post-Generation-Platform.git)
+cd AI-Powered-Social-Media-Post-Generation-Platform
+```
+
+### 2. Backend Configuration (`backend/`)
+Configure the required environment variables in your system environment, IDE run configuration, or an untracked `application-local.properties` file:
+
+```env
+SUPABASE_DB_URL=jdbc:postgresql://your-supabase-host:5432/postgres
+SUPABASE_DB_USERNAME=your_supabase_db_username
+SUPABASE_DB_PASSWORD=your_supabase_db_password
+
+CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+CLOUDINARY_API_KEY=your_cloudinary_api_key
+CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+
+CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
+CLOUDFLARE_API_TOKEN=your_cloudflare_api_token
+```
+
+### 3. Backend Execution
+```bash
+cd backend
+mvn clean install
+mvn spring-boot:run
+```
+The Spring Boot REST API starts on `http://localhost:8080`.
+
+### 4. Frontend Setup (`frontend/`)
+Open a new terminal window from the repository root:
+
+```bash
+cd frontend
+npm install
+```
+
+Optionally create `frontend/.env` to point to your backend URL:
+```env
+VITE_API_BASE_URL=http://localhost:8080
+```
+
+Start the Vite development server:
+```bash
+npm run dev
+```
+Open `http://localhost:5173` in your browser. To create a production bundle, run `npm run build`.
+
+---
+
+## 10. Deployment
+
+| Component | Platform / Status | Details |
+| :--- | :--- | :--- |
+| **Frontend** | **Vercel** (Deployed) | Publicly hosted at [https://ai-powered-social-media-post-genera.vercel.app/](https://ai-powered-social-media-post-genera.vercel.app/). |
+| **Backend** | **Local Development** | Runs locally via Spring Boot (`http://localhost:8080`); not yet deployed to a public cloud host. |
+| **Database** | **Supabase PostgreSQL** | Cloud-hosted PostgreSQL database connected to the Spring Boot backend. |
+| **Image Storage** | **Cloudinary** | Cloud media storage hosting uploaded reference templates and generated images. |
+| **AI Services** | **Cloudflare Workers AI** | Serverless inference endpoints for FLUX.2 Klein 4B and Llama 3.2 11B Vision Instruct. |
+
+---
+
+## 11. Screenshots
+
+> Capture real screenshots from your running application and place them in a `screenshots/` folder at the repository root using the filenames below.
+
+| Screen | Screenshot Placeholder |
+| :--- | :--- |
+| **Home Page** | `![Home Page](screenshots/home-page.png)` |
+| **AI Studio** | `![AI Studio](screenshots/ai-studio.png)` |
+| **Image Generation** | `![Image Generation](screenshots/image-generation.png)` |
+| **Generated Image Results** | `![Generated Image Results](screenshots/generated-image-results.png)` |
+| **Conversation History** | `![Conversation History](screenshots/conversation-history.png)` |
+| **Reference Image Management** | `![Reference Image Management](screenshots/reference-image-management.png)` |
+| **Custom Design Prompts** | `![Custom Design Prompts](screenshots/custom-design-prompts.png)` |
+
+---
+
+## 12. Future Enhancements
+
+*(Planned enhancements — not currently implemented)*
+
+- **User Authentication & Multi-User Workspaces:** Add JWT or OAuth2 authentication so individual users have private conversations, templates, and design prompts.
+- **Public Cloud Deployment for Backend:** Deploy the Spring Boot API to a cloud platform so the Vercel frontend connects out-of-the-box without local setup.
+- **Advanced Image Editing:** Support post-generation refinements such as text adjustments, background variations, and aspect-ratio resizing.
+- **Additional AI Image-Generation Models:** Allow users to switch between multiple Cloudflare Workers AI diffusion models.
+- **Additional Social Media Platforms:** Expand platform presets to include Pinterest, Threads, and LinkedIn Carousel formats.
+- **Batch Image Generation:** Generate multiple visual variants from a single prompt in one request.
+- **Advanced Generation History Filtering:** Filter past generations by platform, date range, or reference template used.
+
+---
+
+## 13. Developer and Project Information
+
+- **Project Name:** FlareAI (`AI-Powered Social Media Content & Visual Generation Platform`)
+- **Project Type:** Full-Stack AI-Powered Web Application
+- **Core Stack:** React.js, Java 21, Spring Boot, Cloudflare Workers AI, Cloudinary, Supabase PostgreSQL
+- **Live Frontend:** [https://ai-powered-social-media-post-genera.vercel.app/](https://ai-powered-social-media-post-genera.vercel.app/)
+- **GitHub Repository:** [https://github.com/Jagadesh152004/AI-Powered-Social-Media-Post-Generation-Platform](https://github.com/Jagadesh152004/AI-Powered-Social-Media-Post-Generation-Platform)
+- **Author:** Jagadesh ([GitHub: @Jagadesh152004](https://github.com/Jagadesh152004))
