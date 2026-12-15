@@ -435,10 +435,10 @@ Open `http://localhost:5173` in your browser. To create a production bundle, run
 ![Custom Design Prompt](frontend/src/assets/Screenshot%202026-12-15%20212529.png)
 
 ### 5. Response Generated Image
-![Response Generated Image](frontend/src/assets/Screenshot%202026-12-15%20212815.png)
+![Response Generated Image](frontend/src/assets/Screenshot%202026-12-15%20212825.png)
 
 ### 6. Text Generated from Generated Image (Caption & Hashtags)
-![Text Generated from Generated Image](frontend/src/assets/Screenshot%202026-12-15%20212825.png)
+![Text Generated from Generated Image](frontend/src/assets/Screenshot%202026-12-15%20212815.png)
 
 ---
 
