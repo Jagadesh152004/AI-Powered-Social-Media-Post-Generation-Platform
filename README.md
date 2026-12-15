@@ -422,17 +422,23 @@ Open `http://localhost:5173` in your browser. To create a production bundle, run
 
 ## 11. Screenshots
 
-> Capture real screenshots from your running application and place them in a `screenshots/` folder at the repository root using the filenames below.
+### 1. Landing Page
+![FlareAI Landing Page](frontend/src/assets/Screenshot%202026-12-15%20212451.png)
 
-| Screen | Screenshot Placeholder |
-| :--- | :--- |
-| **Home Page** | `![Home Page](screenshots/home-page.png)` |
-| **AI Studio** | `![AI Studio](screenshots/ai-studio.png)` |
-| **Image Generation** | `![Image Generation](screenshots/image-generation.png)` |
-| **Generated Image Results** | `![Generated Image Results](screenshots/generated-image-results.png)` |
-| **Conversation History** | `![Conversation History](screenshots/conversation-history.png)` |
-| **Reference Image Management** | `![Reference Image Management](screenshots/reference-image-management.png)` |
-| **Custom Design Prompts** | `![Custom Design Prompts](screenshots/custom-design-prompts.png)` |
+### 2. Chat Workspace
+![FlareAI Chat Workspace](frontend/src/assets/Screenshot%202026-12-15%202125XX.png)
+
+### 3. Reference Template Image Upload
+![Reference Template Image Upload](frontend/src/assets/Screenshot%202026-12-15%202125XX.png)
+
+### 4. Custom Design Prompt
+![Custom Design Prompt](frontend/src/assets/Screenshot%202026-12-15%202125XX.png)
+
+### 5. Response Generated Image
+![Response Generated Image](frontend/src/assets/Screenshot%202026-12-15%202128XX.png)
+
+### 6. Text Generated from Generated Image (Caption & Hashtags)
+![Text Generated from Generated Image](frontend/src/assets/Screenshot%202026-12-15%202128XX.png)
 
 ---
 
