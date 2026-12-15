@@ -181,6 +181,44 @@ export function getGeneratedImageUrl(id) {
 }
 
 /**
+ * Deletes an individual generated image by its ID.
+ * DELETE /api/generated-images/{id}
+ */
+export async function deleteGeneratedImage(id) {
+  if (id === null || id === undefined || String(id).trim() === '') {
+    throw new Error('A valid generated image ID is required.');
+  }
+
+  let response;
+  try {
+    response = await fetch(`${API_BASE_URL}/api/generated-images/${id}`, {
+      method: 'DELETE',
+    });
+  } catch (networkErr) {
+    const err = new Error(
+      `Unable to reach the backend at ${API_BASE_URL}. Please check your connection and try again.`
+    );
+    err.isNetworkError = true;
+    err.cause = networkErr;
+    throw err;
+  }
+
+  if (!response.ok) {
+    throw new Error(await extractApiError(response));
+  }
+
+  if (response.status === 204) {
+    return null;
+  }
+
+  const contentType = response.headers.get('content-type') || '';
+  if (contentType.includes('application/json')) {
+    return await response.json();
+  }
+  return await response.text();
+}
+
+/**
  * Fetches binary image bytes for a generated image ID as a Blob
  * and converts it into a temporary object URL.
  * GET /api/generated-images/{id}/image

@@ -23,6 +23,7 @@ import {
   deleteConversation,
   fetchGeneratedHistory,
   fetchGeneratedImageBlobUrl,
+  deleteGeneratedImage,
   generateCustomDesignPost,
   generateReferenceTemplatePost,
   fetchReferenceImages,
@@ -129,6 +130,8 @@ const mapConversationImagesToMessages = (
       },
       {
         id: item.id,
+        generatedImageId: item.id,
+        pairedUserMsgId: `user-${item.id}`,
         role: 'assistant',
         contentPrompt: item.contentPrompt,
         platform: item.platform,
@@ -220,6 +223,9 @@ function App() {
   const [conversationToDelete, setConversationToDelete] = useState(null);
   const [isDeletingConversation, setIsDeletingConversation] = useState(false);
   const [deleteConversationError, setDeleteConversationError] = useState('');
+  const [imageToDelete, setImageToDelete] = useState(null);
+  const [isDeletingImage, setIsDeletingImage] = useState(false);
+  const [deleteImageError, setDeleteImageError] = useState('');
   const [messages, setMessages] = useState([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [error, setError] = useState('');
@@ -651,6 +657,8 @@ function App() {
     setConversationError('');
     setError('');
     setFailedRequest(null);
+    setImageToDelete(null);
+    setDeleteImageError('');
 
     try {
       const created = await createConversation(title);
@@ -703,6 +711,8 @@ function App() {
     setConversationError('');
     setError('');
     setFailedRequest(null);
+    setImageToDelete(null);
+    setDeleteImageError('');
     setIsLoadingConversationDetail(true);
     setActivePage('chat');
 
@@ -835,6 +845,8 @@ function App() {
         setMessages([]);
         setError('');
         setFailedRequest(null);
+        setImageToDelete(null);
+        setDeleteImageError('');
       }
 
       setConversationToDelete(null);
@@ -844,6 +856,108 @@ function App() {
       );
     } finally {
       setIsDeletingConversation(false);
+    }
+  };
+
+  const handleRequestDeleteGeneratedImage = useCallback((msg) => {
+    const targetId = msg?.generatedImageId;
+    if (targetId === null || targetId === undefined) return;
+    setDeleteImageError('');
+    setImageToDelete(msg);
+  }, []);
+
+  const handleCancelDeleteGeneratedImage = useCallback(() => {
+    if (isDeletingImage) return;
+    setImageToDelete(null);
+    setDeleteImageError('');
+  }, [isDeletingImage]);
+
+  const handleConfirmDeleteGeneratedImage = async () => {
+    const targetImageId = imageToDelete?.generatedImageId;
+    if (
+      targetImageId === null ||
+      targetImageId === undefined ||
+      isDeletingImage
+    ) {
+      return;
+    }
+
+    setIsDeletingImage(true);
+    setDeleteImageError('');
+
+    try {
+      await deleteGeneratedImage(targetImageId);
+      setIsBackendOnline(true);
+
+      if (
+        imageToDelete.imageUrl &&
+        typeof imageToDelete.imageUrl === 'string' &&
+        imageToDelete.imageUrl.startsWith('blob:')
+      ) {
+        try {
+          URL.revokeObjectURL(imageToDelete.imageUrl);
+        } catch {
+          // Ignore already-revoked object URL
+        }
+        blobUrlsRef.current.delete(imageToDelete.imageUrl);
+      }
+
+      const pairedUserMsgId =
+        imageToDelete.pairedUserMsgId || `user-${targetImageId}`;
+
+      setMessages((prev) =>
+        prev.filter(
+          (msg) =>
+            !(
+              (msg.role === 'assistant' &&
+                String(msg.generatedImageId ?? msg.id) ===
+                  String(targetImageId)) ||
+              (msg.role === 'user' && msg.id === pairedUserMsgId)
+            )
+        )
+      );
+
+      if (activeConversation?.id) {
+        const currentConvId = activeConversation.id;
+        setActiveConversation((prev) =>
+          prev
+            ? {
+                ...prev,
+                generatedImages: Array.isArray(prev.generatedImages)
+                  ? prev.generatedImages.filter(
+                      (img) => String(img.id) !== String(targetImageId)
+                    )
+                  : prev.generatedImages,
+              }
+            : prev
+        );
+
+        setConversations((prev) =>
+          prev.map((conv) =>
+            String(conv.id) === String(currentConvId) &&
+            Array.isArray(conv.generatedImages)
+              ? {
+                  ...conv,
+                  generatedImages: conv.generatedImages.filter(
+                    (img) => String(img.id) !== String(targetImageId)
+                  ),
+                }
+              : conv
+          )
+        );
+      }
+
+      setImageToDelete(null);
+    } catch (err) {
+      if (err?.isNetworkError || err?.name === 'TypeError') {
+        setIsBackendOnline(false);
+      }
+      setDeleteImageError(
+        err?.message ||
+          'Unable to delete this generated image. Please try again.'
+      );
+    } finally {
+      setIsDeletingImage(false);
     }
   };
 
@@ -972,6 +1086,8 @@ function App() {
 
       const assistantMsg = {
         id: record?.id || `gen-${Date.now()}`,
+        generatedImageId: record?.id ?? null,
+        pairedUserMsgId: userMsgId,
         role: 'assistant',
         contentPrompt,
         platform: record?.platform || settingsSnapshot.platform,
@@ -1080,6 +1196,7 @@ function App() {
                 canRetry={Boolean(failedRequest)}
                 onRetry={handleRetryGeneration}
                 onRetryImage={handleRetryImage}
+                onRequestDeleteImage={handleRequestDeleteGeneratedImage}
                 onSendPrompt={handleSendPrompt}
                 onOpenSettings={() => setActivePage('settings')}
               />
@@ -1163,6 +1280,17 @@ function App() {
           error={deleteTemplateError}
           onCancel={handleCancelDeleteTemplate}
           onConfirm={handleConfirmDeleteTemplate}
+        />
+
+        <ConfirmDeleteModal
+          isOpen={Boolean(imageToDelete)}
+          title="Delete Generated Image?"
+          subtitle=""
+          message="Are you sure you want to permanently delete this generated image? This action cannot be undone."
+          isDeleting={isDeletingImage}
+          error={deleteImageError}
+          onCancel={handleCancelDeleteGeneratedImage}
+          onConfirm={handleConfirmDeleteGeneratedImage}
         />
       </div>
     );

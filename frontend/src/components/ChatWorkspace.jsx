@@ -17,6 +17,7 @@ import {
   Check,
   MessageSquare,
   RotateCcw,
+  Trash2,
 } from 'lucide-react';
 import GenerationLoader from './GenerationLoader';
 import { formatPostDescriptionAndHashtags } from '../utils/postText';
@@ -46,6 +47,7 @@ const ChatWorkspace = ({
   canRetry = false,
   onRetry,
   onRetryImage,
+  onRequestDeleteImage,
   onSendPrompt,
   onOpenSettings,
 }) => {
@@ -226,14 +228,33 @@ const ChatWorkspace = ({
                         {msg.platform}
                       </span>
                     </div>
-                    {msg.createdAt && (
-                      <span className="text-[11px] text-zinc-500">
-                        {new Date(msg.createdAt).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </span>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {msg.createdAt && (
+                        <span className="text-[11px] text-zinc-500">
+                          {new Date(msg.createdAt).toLocaleTimeString([], {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </span>
+                      )}
+
+                      {onRequestDeleteImage &&
+                        msg.generatedImageId !== null &&
+                        msg.generatedImageId !== undefined && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onRequestDeleteImage(msg);
+                            }}
+                            title="Delete generated image"
+                            aria-label="Delete generated image"
+                            className="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-red-500/20 hover:text-red-300"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                    </div>
                   </div>
 
                   {/* Generated Image Preview */}

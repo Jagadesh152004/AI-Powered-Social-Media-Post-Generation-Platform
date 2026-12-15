@@ -6,6 +6,7 @@ const ConfirmDeleteModal = ({
   title = 'Confirm delete',
   subtitle = 'This action cannot be undone.',
   itemName = '',
+  message = '',
   description = '',
   isDeleting = false,
   error = '',
@@ -53,7 +54,9 @@ const ConfirmDeleteModal = ({
               >
                 {title}
               </h3>
-              <p className="text-xs text-zinc-400">{subtitle}</p>
+              {subtitle && (
+                <p className="text-xs text-zinc-400">{subtitle}</p>
+              )}
             </div>
           </div>
 
@@ -69,13 +72,17 @@ const ConfirmDeleteModal = ({
         </div>
 
         <div className="mt-4 space-y-3 text-sm leading-relaxed text-zinc-300">
-          <p>
-            Are you sure you want to delete{' '}
-            <span className="font-semibold text-white">
-              &ldquo;{itemName}&rdquo;
-            </span>
-            ?
-          </p>
+          {message ? (
+            <p>{message}</p>
+          ) : (
+            <p>
+              Are you sure you want to delete{' '}
+              <span className="font-semibold text-white">
+                &ldquo;{itemName}&rdquo;
+              </span>
+              ?
+            </p>
+          )}
           {description && (
             <p className="text-xs text-zinc-400">{description}</p>
           )}
