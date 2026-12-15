@@ -1,0 +1,12 @@
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Java / Maven
+**/target/
+**/build/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
