@@ -118,4 +118,86 @@ flowchart TD
     J --> K[Supabase PostgreSQL]
     H --> K
     K --> C
-    C --> B
+    C --> B```
+
+    ---
+
+    ##5. Complete Project Folder Structure
+
+    AI-Powered-Social-Media-Post-Generation-Platform/
+│
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── landing/
+│   │   │   │   ├── Navbar.jsx
+│   │   │   │   └── Footer.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   ├── TopBar.jsx
+│   │   │   ├── ChatWorkspace.jsx
+│   │   │   ├── PlatformSelector.jsx
+│   │   │   ├── DesignModeSelector.jsx
+│   │   │   └── ReferenceImagePicker.jsx
+│   │   ├── pages/
+│   │   │   ├── landing/
+│   │   │   │   ├── HomePage.jsx
+│   │   │   │   ├── AboutPage.jsx
+│   │   │   │   ├── TechnologiesPage.jsx
+│   │   │   │   ├── WorkflowPage.jsx
+│   │   │   │   └── ContactPage.jsx
+│   │   │   ├── Settings.jsx
+│   │   │   └── HelpGuide.jsx
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+│
+├── backend/
+│   ├── src/
+│   │   ├── main/
+│   │   │   ├── java/
+│   │   │   │   └── com/aiimagestudio/
+│   │   │   │       ├── config/
+│   │   │   │       │   ├── CloudflareConfig.java
+│   │   │   │       │   ├── CloudinaryConfig.java
+│   │   │   │       │   └── CorsConfig.java
+│   │   │   │       ├── controller/
+│   │   │   │       │   ├── CloudflareImageController.java
+│   │   │   │       │   ├── ConversationController.java
+│   │   │   │       │   ├── CustomDesignPromptController.java
+│   │   │   │       │   ├── GeneratedImageController.java
+│   │   │   │       │   └── ReferenceImageController.java
+│   │   │   │       ├── dto/
+│   │   │   │       │   ├── ConversationResponse.java
+│   │   │   │       │   ├── CustomDesignPromptRequest.java
+│   │   │   │       │   ├── GeneratedImageResponse.java
+│   │   │   │       │   └── ReferenceImageResponse.java
+│   │   │   │       ├── entity/
+│   │   │   │       │   ├── Conversation.java
+│   │   │   │       │   ├── CustomDesignPrompt.java
+│   │   │   │       │   ├── GeneratedImage.java
+│   │   │   │       │   └── ReferenceImage.java
+│   │   │   │       ├── repository/
+│   │   │   │       │   ├── ConversationRepository.java
+│   │   │   │       │   ├── CustomDesignPromptRepository.java
+│   │   │   │       │   ├── GeneratedImageRepository.java
+│   │   │   │       │   └── ReferenceImageRepository.java
+│   │   │   │       └── service/
+│   │   │   │           ├── CloudflareCaptionService.java
+│   │   │   │           ├── CloudflareImageService.java
+│   │   │   │           ├── CloudinaryService.java
+│   │   │   │           ├── ConversationService.java
+│   │   │   │           ├── CustomDesignPromptService.java
+│   │   │   │           ├── GeneratedImageService.java
+│   │   │   │           └── ReferenceImageService.java
+│   │   │   └── resources/
+│   │   │       └── application.properties
+│   │   └── test/
+│   └── pom.xml
+│
+└── README.md
