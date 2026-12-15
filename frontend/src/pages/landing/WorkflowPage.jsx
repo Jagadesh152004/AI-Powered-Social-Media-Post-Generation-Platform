@@ -15,17 +15,17 @@ import {
 const WORKFLOW_STEPS = [
   {
     number: '01',
-    title: 'Step 1 – Start a Conversation',
+    title: 'Step 1 – Start or Open a Conversation',
     description:
-      'Users create a new conversation or open an existing conversation from the studio sidebar.',
+      'Users start a new conversation or open an existing conversation from the FlareAI Studio sidebar to maintain conversation-based image history.',
     icon: MessagesSquare,
     accent: 'border-orange-500/40 bg-orange-500/15 text-orange-300',
   },
   {
     number: '02',
-    title: 'Step 2 – Enter Post Content',
+    title: 'Step 2 – Enter Topic Content',
     description:
-      'Users enter their topic, explanation or social media content that should be communicated inside the post.',
+      'Users enter a topic or detailed explanation in the chat input to specify the subject of the social media post.',
     icon: FileText,
     accent: 'border-blue-500/40 bg-blue-500/15 text-blue-300',
   },
@@ -33,7 +33,7 @@ const WORKFLOW_STEPS = [
     number: '03',
     title: 'Step 3 – Select Social Media Platform',
     description:
-      'Users select their preferred platform so the visual layout and copy match the target audience.',
+      'Users select a social media platform so the generated visual and supporting copy match the target audience.',
     platforms: [
       'LinkedIn',
       'Instagram',
@@ -46,42 +46,42 @@ const WORKFLOW_STEPS = [
   },
   {
     number: '04',
-    title: 'Step 4 – Choose Visual Design',
+    title: 'Step 4 – Choose Reference Image & Custom Design Prompt',
     description:
-      'Reference Image Templates and Custom Design Prompts are separate features. Users choose one of two distinct visual design modes:',
+      'Before the Spring Boot backend processes the image-generation request, users optionally select or upload a reference image and select a custom design prompt:',
     isDesignSplit: true,
     icon: Palette,
     accent: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
   },
   {
     number: '05',
-    title: 'Step 5 – AI Image Generation',
+    title: 'Step 5 – Spring Boot & FLUX.2 Klein 4B Image Generation',
     description:
-      'The backend communicates with Cloudflare Workers AI. The FLUX.2 Klein 4B model generates the social media image using the user’s content and selected design instructions.',
+      'The Spring Boot backend processes the image-generation request and calls Cloudflare Workers AI via WebClient, generating the image using FLUX.2 Klein 4B.',
     icon: Cpu,
     accent: 'border-orange-500/40 bg-orange-500/15 text-orange-300',
   },
   {
     number: '06',
-    title: 'Step 6 – Caption and Hashtag Generation',
+    title: 'Step 6 – Llama 3.2 11B Vision Content Generation',
     description:
-      'The caption generation service analyzes the generated image and original topic to generate a relevant caption following platform-specific content limits and exactly three relevant hashtags.',
+      'Llama 3.2 11B Vision Instruct generates supporting social media descriptions, captions, and relevant hashtags based on the topic, visual, and platform.',
     icon: MessageSquareText,
     accent: 'border-blue-500/40 bg-blue-500/15 text-blue-300',
   },
   {
     number: '07',
-    title: 'Step 7 – Save and Retrieve',
+    title: 'Step 7 – Cloudinary Upload & Supabase PostgreSQL Persistence',
     description:
-      'Generated images, prompts, captions, and hashtags are stored in PostgreSQL through the existing backend functionality for instant retrieval.',
+      'Generated images are uploaded to Cloudinary for cloud storage, while Supabase PostgreSQL stores image metadata, Cloudinary URLs, public IDs, prompts, and conversation records.',
     icon: Database,
     accent: 'border-violet-500/40 bg-violet-500/15 text-violet-300',
   },
   {
     number: '08',
-    title: 'Step 8 – View and Download',
+    title: 'Step 8 – Retrieve, Download & Manage Deletions',
     description:
-      'Users can view generated images, retrieve previous posts, copy captions and hashtags, download PNG images, and reopen previous conversations.',
+      'React retrieves generated image information through Spring Boot REST APIs so users can view, download PNGs, delete individual generated images (removing the image from Cloudinary and its Supabase record), or delete complete conversations (removing all associated generated images from Cloudinary and Supabase followed by the conversation record, while preserving reusable reference images).',
     icon: Download,
     accent: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
   },
@@ -99,7 +99,7 @@ const WorkflowPage = ({ onNavigate }) => {
           How FlareAI Works
         </h1>
         <p className="mt-4 text-sm leading-relaxed text-zinc-400 sm:text-base">
-          Follow the 8-step creative pipeline from entering your post topic to downloading ready-to-share PNG graphics, captions, and hashtags.
+          Follow the end-to-end pipeline from entering your topic, reference image, and custom design prompt to FLUX.2 Klein 4B image synthesis, Llama 3.2 11B Vision content generation, Cloudinary storage, and Supabase PostgreSQL persistence.
         </p>
       </div>
 
@@ -154,12 +154,10 @@ const WorkflowPage = ({ onNavigate }) => {
                         <span>Option A – Reference Image Template</span>
                       </div>
                       <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-zinc-300">
-                        <li>• Select a previously uploaded reference image.</li>
-                        <li>• The AI uses the reference as visual guidance.</li>
-                        <li>
-                          • Follows the design&apos;s layout, colors, typography style and composition.
-                        </li>
-                        <li>• Uses the user&apos;s new content.</li>
+                        <li>• Optionally select or upload a reusable reference image.</li>
+                        <li>• Guides visual layout, colors, typography style, and composition.</li>
+                        <li>• Applies your new topic content without overwriting the template.</li>
+                        <li>• Reusable reference images are not automatically deleted when a conversation is deleted.</li>
                       </ul>
                     </div>
 
@@ -170,10 +168,10 @@ const WorkflowPage = ({ onNavigate }) => {
                       </div>
                       <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-zinc-300">
                         <li>
-                          • Users select an existing custom design prompt or create their own.
+                          • Select a saved custom design prompt or create, edit, and delete prompts in Studio Settings.
                         </li>
                         <li>
-                          • The selected design instructions guide image generation independently from reference templates.
+                          • Spring Boot processes the custom design prompt and topic independently from reference templates.
                         </li>
                       </ul>
                     </div>

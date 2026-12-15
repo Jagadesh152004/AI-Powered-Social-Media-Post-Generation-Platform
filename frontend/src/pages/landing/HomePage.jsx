@@ -22,56 +22,56 @@ const KEY_FEATURES = [
   {
     title: 'AI Image Generation',
     description:
-      'Generate social media visuals using AI and custom prompts tailored to your topic and audience.',
+      'Generate custom social media visuals using Cloudflare Workers AI and the FLUX.2 Klein 4B model tailored to your topic.',
     icon: Sparkles,
     accent: 'from-orange-500/20 to-amber-500/10 text-orange-400 border-orange-500/30',
   },
   {
-    title: 'Reference Image Templates',
+    title: 'Reference Image Uploads',
     description:
-      'Upload and reuse reference images to guide generated designs with consistent layout and colors.',
+      'Upload and reuse reference images to guide generated visuals with consistent layout, colors, and brand style.',
     icon: Layers,
     accent: 'from-blue-500/20 to-indigo-500/10 text-blue-400 border-blue-500/30',
   },
   {
     title: 'Custom Design Prompts',
     description:
-      'Create and manage reusable visual design instructions to control lighting, mood, and composition.',
+      'Create, edit, select, and delete reusable custom design prompts to control lighting, mood, and visual composition.',
     icon: Palette,
     accent: 'from-violet-500/20 to-purple-500/10 text-violet-400 border-violet-500/30',
   },
   {
-    title: 'AI Captions and Hashtags',
+    title: 'Post Descriptions & Hashtags',
     description:
-      'Generate platform-specific captions and exactly three relevant hashtags analyzed from your image.',
+      'Generate social media post descriptions, captions, and relevant hashtags using Llama 3.2 11B Vision Instruct.',
     icon: MessageSquareText,
     accent: 'from-amber-500/20 to-orange-500/10 text-amber-400 border-amber-500/30',
   },
   {
     title: 'Multiple Social Platforms',
     description:
-      'Support LinkedIn, Instagram, Facebook, YouTube Community and X (Twitter) in one unified workflow.',
+      'Support LinkedIn, Instagram, Facebook, YouTube Community, and X (Twitter) in one unified workflow.',
     icon: Share2,
     accent: 'from-blue-500/20 to-cyan-500/10 text-blue-400 border-blue-500/30',
   },
   {
-    title: 'Conversation Management',
+    title: 'Conversation History & Deletion',
     description:
-      'Create, rename, switch and delete conversations while preserving generated images in your workspace.',
+      'Create, rename, switch, and delete complete conversations along with their associated generated images.',
     icon: MessagesSquare,
     accent: 'from-violet-500/20 to-fuchsia-500/10 text-violet-400 border-violet-500/30',
   },
   {
-    title: 'Image Download',
+    title: 'Image Downloads',
     description:
-      'Retrieve and download generated PNG images at full quality ready for publishing.',
+      'Retrieve generated PNG images stored in Cloudinary through Spring Boot REST APIs and download them at full quality.',
     icon: Download,
     accent: 'from-orange-500/20 to-red-500/10 text-orange-400 border-orange-500/30',
   },
   {
-    title: 'Image History',
+    title: 'Individual Image Deletion',
     description:
-      'Access previously generated posts, review past prompts, and reuse captions or graphics anytime.',
+      'Review conversation-based image history and delete individual generated images from both Cloudinary and Supabase PostgreSQL.',
     icon: History,
     accent: 'from-indigo-500/20 to-blue-500/10 text-indigo-400 border-indigo-500/30',
   },
@@ -96,17 +96,17 @@ const HomePage = ({ onNavigate }) => {
             {/* Eyebrow Badge */}
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange-500/35 bg-orange-500/10 px-4 py-1.5 text-xs font-semibold text-orange-300 shadow-sm shadow-orange-500/10">
               <Sparkles className="h-3.5 w-3.5 text-orange-400" />
-              <span>AI-Powered Social Media Post Generation Platform</span>
+              <span>FlareAI • AI Social Media Creative Studio</span>
             </div>
 
             {/* Main Heading */}
             <h1 className="bg-linear-to-r from-white via-orange-100 to-orange-400 bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-5xl lg:text-6xl">
-              Turn Your Ideas Into Stunning AI-Powered Social Media Posts
+              AI-Powered Social Media Content &amp; Visual Generation Platform
             </h1>
 
             {/* Subtitle */}
             <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-zinc-300 sm:text-lg">
-              Create professional social media visuals effortlessly with AI. Transform your content into engaging posts with intelligent image generation, customizable design templates, captions and hashtags.
+              FlareAI is an AI-powered platform that simplifies social media content creation by generating creative visuals, post descriptions, captions, and relevant hashtags from user-provided topics and design preferences.
             </p>
 
             {/* Primary & Secondary Buttons */}
@@ -260,17 +260,17 @@ const HomePage = ({ onNavigate }) => {
                   <div className="rounded-2xl border border-white/8 bg-black/45 p-4">
                     <div className="flex items-center gap-2 text-xs font-semibold text-violet-300">
                       <MessageSquareText className="h-3.5 w-3.5" />
-                      <span>AI-Generated Caption</span>
+                      <span>AI Post Description &amp; Caption</span>
                     </div>
                     <p className="mt-2.5 text-xs leading-relaxed text-zinc-300">
-                      Mastering Object-Oriented Programming in Java starts with understanding how classes share behavior. Here is a quick visual breakdown of Single, Multilevel, Hierarchical, and Interface-based Multiple Inheritance for clean backend architecture.
+                      Mastering Object-Oriented Programming in Java starts with understanding how classes share behavior. Explore Single, Multilevel, Hierarchical, and Interface-based Multiple Inheritance for clean backend architecture.
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-white/8 bg-black/45 p-4">
                     <div className="flex items-center gap-2 text-xs font-semibold text-orange-300">
                       <Hash className="h-3.5 w-3.5" />
-                      <span>Three Relevant Hashtags</span>
+                      <span>Relevant Topic Hashtags</span>
                     </div>
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                       <span className="rounded-lg border border-orange-500/30 bg-orange-500/15 px-2.5 py-1 text-xs font-medium text-orange-200">
@@ -301,7 +301,7 @@ const HomePage = ({ onNavigate }) => {
             Everything You Need to Create Social Posts Faster
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-            Built as an end-to-end creative studio connecting prompt-driven image synthesis, reusable templates, and vision-based caption writing.
+            Built with React.js, Spring Boot, Cloudflare Workers AI, Cloudinary image storage, and Supabase PostgreSQL metadata persistence.
           </p>
         </div>
 

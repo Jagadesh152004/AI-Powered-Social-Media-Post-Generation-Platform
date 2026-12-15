@@ -14,41 +14,41 @@ import {
 const OBJECTIVES = [
   'Simplify social media content creation.',
   'Reduce manual design effort.',
-  'Generate customized AI images.',
-  'Reuse uploaded design templates.',
-  'Automate captions and hashtags.',
-  'Provide a centralized creative workspace.',
+  'Generate supporting descriptions and hashtags.',
+  'Support reusable reference images and design prompts.',
+  'Maintain conversation-based generated image history.',
+  'Provide reliable cloud image storage and management.',
 ];
 
 const IMPLEMENTED_FEATURES = [
   {
     title: 'Dual-Mode AI Image Generation',
     description:
-      'Generate custom visuals either from a text-based Custom Design Prompt or guided by a saved Reference Image Template stored in PostgreSQL.',
+      'Generate custom visuals with Cloudflare Workers AI (FLUX.2 Klein 4B) either from a Custom Design Prompt or guided by a saved Reference Image.',
     icon: Sparkles,
   },
   {
     title: 'Reusable Reference Image Templates',
     description:
-      'Upload named reference images (with content type and binary persistence) so the AI follows your established color palette, layout, and typography style while rendering new topic text.',
+      'Upload named reference images so the AI follows your established color palette, layout, and visual style while rendering new topic content. Reference images remain preserved when conversations are deleted.',
     icon: Layers,
   },
   {
     title: 'Custom Visual Design Prompts',
     description:
-      'Separate your visual styling instructions from your post content so you can apply consistent artistic styles across multiple topics.',
+      'Create, edit, select, and delete reusable custom design prompts stored in Supabase PostgreSQL independently from your post content.',
     icon: Palette,
   },
   {
-    title: 'Vision-Powered Captions & Hashtags',
+    title: 'AI Post Descriptions & Hashtags',
     description:
-      'After rendering the image, a multimodal vision-language model analyzes both the generated graphic and your topic to produce a platform-tailored caption and three relevant hashtags.',
+      'Llama 3.2 11B Vision Instruct generates supporting social media post descriptions, captions, and relevant hashtags tailored to your selected platform.',
     icon: MessageSquareText,
   },
   {
-    title: 'Multi-Platform Support & PNG Export',
+    title: 'Cloud Storage, Downloads & Deletion',
     description:
-      'Tailor posts for LinkedIn, Instagram, Facebook, YouTube Community, and X (Twitter), with instant clipboard copying and high-resolution PNG downloads.',
+      'Tailor posts for LinkedIn, Instagram, Facebook, YouTube Community, and X (Twitter), with Cloudinary image storage, Supabase PostgreSQL metadata, PNG downloads, and individual or conversation-level deletion.',
     icon: Download,
   },
 ];
@@ -65,7 +65,7 @@ const AboutPage = ({ onNavigate }) => {
           About FlareAI
         </h1>
         <p className="mt-5 text-base leading-relaxed text-zinc-300 sm:text-lg">
-          FlareAI is an AI-powered social media post generation platform designed to simplify the process of creating professional social media content. It combines AI image generation, reusable design templates, custom visual prompts and intelligent caption generation in one creative workspace.
+          FlareAI combines AI-powered image generation and social media content generation into one platform. It helps users create platform-oriented social media visuals and written content through a unified interface.
         </p>
       </section>
 
@@ -77,7 +77,7 @@ const AboutPage = ({ onNavigate }) => {
           </div>
           <h2 className="mt-4 text-xl font-bold text-white">Problem Statement</h2>
           <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
-            Creating professional social media posts manually requires time, graphic design skills and effort. Users often need separate tools for designing images, writing captions and generating hashtags.
+            Creating social media content often requires separate tools for visual design, captions, and hashtags. This process can be time-consuming and requires design and content-writing skills.
           </p>
         </div>
 
@@ -85,9 +85,9 @@ const AboutPage = ({ onNavigate }) => {
           <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/10 text-orange-400">
             <CheckCircle2 className="h-5 w-5" />
           </div>
-          <h2 className="mt-4 text-xl font-bold text-white">Our Solution</h2>
+          <h2 className="mt-4 text-xl font-bold text-white">Proposed Solution</h2>
           <p className="mt-3 text-sm leading-relaxed text-zinc-300 sm:text-base">
-            FlareAI brings these capabilities together in one platform. Users can enter their content, choose their preferred social media platform, customize their visual design and generate professional social media posts using AI.
+            FlareAI provides an integrated platform where users can enter a topic, select a platform, choose reference images and custom design prompts, and generate AI-powered visuals and supporting social media content.
           </p>
         </div>
       </section>
